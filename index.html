@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Multiplayer Real-time Penalty Shootout Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <!-- START SCREEN -->
+    <div id="start-screen">
+      <h2>Multiplayer Real-time Penalty Shootout Game</h2>
+      <p class="game-subtitle">Ready to connect. Enter profile details and select a level.</p>
+
+      <section id="profile-section">
+        <h3>Profile</h3>
+        <div class="profile-container">
+          <div class="profile-avatar">
+            <div class="avatar-circle" id="avatar-display">
+              <span id="avatar-initials">PL</span>
+              <img id="avatar-image" class="hidden" alt="avatar" />
+            </div>
+            <div class="avatar-actions">
+              <input id="avatar-upload" type="file" accept="image/*" hidden />
+              <button id="upload-avatar-btn" class="avatar-btn">Upload Avatar</button>
+              <button id="remove-avatar-btn" class="avatar-btn remove-btn hidden">Remove</button>
+            </div>
+          </div>
+          <div class="profile-form">
+            <div class="form-group">
+              <label for="player-name">Name</label>
+              <input id="player-name" type="text" placeholder="Enter name" />
+            </div>
+            <div class="form-group">
+              <label for="player-status">Status</label>
+              <select id="player-status">
+                <option value="ready">Ready</option>
+                <option value="busy">Busy</option>
+                <option value="away">Away</option>
+              </select>
+            </div>
+            <div class="profile-stats">
+              <div class="stat-box">
+                <span id="games-played" class="stat-number">0</span>
+                <span class="stat-label">Games Played</span>
+              </div>
+              <div class="stat-box">
+                <span id="games-won" class="stat-number">0</span>
+                <span class="stat-label">Games Won</span>
+              </div>
+              <div class="stat-box">
+                <span id="win-rate" class="stat-number">0%</span>
+                <span class="stat-label">Win Rate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level selection -->
+      <section id="level-section">
+        <h3>Game Level</h3>
+        <div class="level-scroll-container">
+          <div class="level-options">
+            <div class="level-option selected" data-level="1">
+              <div class="level-number">1</div>
+              <div class="level-title">Beginner</div>
+              <div class="level-description">Select 1 zone only</div>
+              <div class="level-icon">🎯</div>
+            </div>
+            <div class="level-option" data-level="2">
+              <div class="level-number">2</div>
+              <div class="level-title">Advanced</div>
+              <div class="level-description">Select 2 zones strategically</div>
+              <div class="level-icon">🎯🎯</div>
+            </div>
+          </div>
+        </div>
+        <div class="level-info">
+          <span id="selected-level-info">Level 1: Single zone selection for both goalkeeper and shooter</span>
+        </div>
+      </section>
+
+      <section id="game-settings">
+        <h3>Connection</h3>
+        <p id="connection-status">Ready to connect. Enter your profile details above.</p>
+        <button id="connect-button" disabled>Connect to Play</button>
+      </section>
+    </div>
+
+    <!-- TOSS SCREEN -->
+    <div id="toss-screen" class="hidden">
+      <div class="player-info-bar">
+        <div class="player-display">
+          <div class="small-avatar">
+            <span id="toss-avatar-initials">PL</span>
+            <img id="toss-avatar-image" class="hidden" alt="avatar" />
+          </div>
+          <span id="toss-player-name">Player</span>
+        </div>
+      </div>
+
+      <h2>Decide who shoots first</h2>
+      <div id="toss-choose-side">
+        <p id="toss-side-status">Pick a side. The two players must pick different sides.</p>
+        <div class="coin-sides">
+          <button id="choose-heads" class="coin-btn">Heads</button>
+          <button id="choose-tails" class="coin-btn">Tails</button>
+        </div>
+        <p class="hint">Waiting to flip...</p>
+      </div>
+
+      <div id="toss-flip" class="hidden">
+        <div class="coin" id="coin">
+          <div class="face heads">HEADS</div>
+          <div class="face tails">TAILS</div>
+        </div>
+        <button id="flip-coin-btn" disabled>Flip Coin</button>
+        <p id="toss-flip-status" class="hint">Waiting to flip...</p>
+      </div>
+
+      <div id="toss-winner-choose" class="hidden">
+        <p id="toss-winner-text">You won the toss! Choose to shoot first or second.</p>
+        <div class="choose-role">
+          <button id="choose-shoot-first" class="primary">Shoot First</button>
+          <button id="choose-goalkeep-first" class="secondary">Goalkeep First</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="hidden">
+      <div class="player-info-bar">
+        <div class="player-display">
+          <div class="small-avatar">
+            <span id="game-avatar-initials">PL</span>
+            <img id="game-avatar-image" class="hidden" alt="avatar" />
+          </div>
+          <span id="game-player-name">Player</span>
+        </div>
+      </div>
+
+      <div id="info-area">
+        <p id="role-info">Your Role</p>
+        <p id="score-info">Score: 0 - 0</p>
+        <p id="round-info">Round: 1 / 5</p>
+        <p id="game-status">Waiting for the toss...</p>
+      </div>
+
+      <section id="penalty-setup">
+        <div class="section-label goalkeeper-label">
+          Goal Area
+          <span class="role-indicator">Goalkeeper selects defense zones</span>
+        </div>
+        <div id="goal-area">
+          <div class="goal-container">
+            <div class="goal-frame">
+              <div class="goal-post left-post"></div>
+              <div class="goal-post right-post"></div>
+              <div class="goal-crossbar"></div>
+            </div>
+            <div class="goal-zones">
+              <div class="goal-zone" data-zone="top-left"><span class="zone-label">Top Left</span></div>
+              <div class="goal-zone" data-zone="top-center"><span class="zone-label">Top Center</span></div>
+              <div class="goal-zone" data-zone="top-right"><span class="zone-label">Top Right</span></div>
+              <div class="goal-zone" data-zone="bottom-left"><span class="zone-label">Bottom Left</span></div>
+              <div class="goal-zone" data-zone="bottom-center"><span class="zone-label">Bottom Center</span></div>
+              <div class="goal-zone" data-zone="bottom-right"><span class="zone-label">Bottom Right</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="selection-info">
+          <div>
+            <strong>Goalkeeper:</strong>
+            <span id="keeper-selection-count">Select 2 zones to defend: 0/2</span>
+          </div>
+          <div>
+            <strong>Shooter:</strong>
+            <span id="shooter-selection-count">Select 2 zones to target: 0/2</span>
+          </div>
+        </div>
+
+        <div id="goalkeeper-controls" class="keeper-buttons">
+          <button class="keeper-btn" data-choice="top-left">Top Left</button>
+          <button class="keeper-btn" data-choice="top-center">Top Center</button>
+          <button class="keeper-btn" data-choice="top-right">Top Right</button>
+          <button class="keeper-btn" data-choice="bottom-left">Bottom Left</button>
+          <button class="keeper-btn" data-choice="bottom-center">Bottom Center</button>
+          <button class="keeper-btn" data-choice="bottom-right">Bottom Right</button>
+          <button id="confirm-keeper-choice" class="confirm-btn hidden">Confirm</button>
+        </div>
+
+        <div class="section-label shooter-label" style="margin-top: 15px;">
+          Shooter Area
+          <span class="role-indicator">Shooter selects target zones</span>
+        </div>
+
+        <div id="shooter-area">
+          <div class="football-setup">
+            <div class="penalty-spot"><div class="football">⚽</div></div>
+          </div>
+          <div id="shooter-controls" class="shooter-buttons">
+            <button class="shooter-btn" data-choice="top-left">Top Left</button>
+            <button class="shooter-btn" data-choice="top-center">Top Center</button>
+            <button class="shooter-btn" data-choice="top-right">Top Right</button>
+            <button class="shooter-btn" data-choice="bottom-left">Bottom Left</button>
+            <button class="shooter-btn" data-choice="bottom-center">Bottom Center</button>
+            <button class="shooter-btn" data-choice="bottom-right">Bottom Right</button>
+            <button id="confirm-shooter-choice" class="confirm-btn hidden">Confirm</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hidden">
+      <div class="player-info-bar">
+        <div class="player-display">
+          <div class="small-avatar">
+            <span id="result-avatar-initials">PL</span>
+            <img id="result-avatar-image" class="hidden" alt="avatar" />
+          </div>
+          <span id="result-player-name">Player</span>
+        </div>
+      </div>
+
+      <div id="match-header">
+        <h2 id="match-title">Match Result</h2>
+        <div id="match-format-info"><span id="match-format">Penalty Shootout</span></div>
+      </div>
+
+      <div id="match-result-banner">
+        <div id="result-icon">🏆</div>
+        <div id="winner-announcement">Winner Text</div>
+        <div id="match-margin">Won 0-0</div>
+      </div>
+
+      <section id="your-performance-section" class="performance-section">
+        <div class="section-header">
+          <div class="section-title">Your Performance</div>
+          <div class="section-subtitle">Summary</div>
+        </div>
+        <div class="performance-stats">
+          <div class="stat-group shooting-group">
+            <div class="stat-header"><span class="stat-icon">🎯</span><span class="stat-title">Shooting</span></div>
+            <div class="stat-details">
+              <div class="main-stat"><span id="your-goals">0</span><span class="score-separator">/</span><span id="your-penalties">0</span></div>
+              <div class="sub-stats">
+                <div class="sub-stat"><span class="label">Conversion Rate</span><span class="value" id="your-conversion-rate">0%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="stat-group goalkeeping-group">
+            <div class="stat-header"><span class="stat-icon">🧤</span><span class="stat-title">Goalkeeping</span></div>
+            <div class="stat-details">
+              <div class="main-stat"><span id="your-saves">0</span><span class="score-separator">/</span><span id="your-penalties-faced">0</span></div>
+              <div class="sub-stats">
+                <div class="sub-stat"><span class="label">Save %</span><span class="value" id="your-save-percentage">0%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="vs-divider-section">
+        <div class="vs-text">VS</div>
+        <div class="match-summary">Head-to-head summary</div>
+      </div>
+
+      <section id="opponent-performance-section" class="performance-section">
+        <div class="section-header">
+          <div class="section-title">Opponent Performance</div>
+          <div class="section-subtitle">Summary</div>
+        </div>
+        <div class="performance-stats">
+          <div class="stat-group shooting-group">
+            <div class="stat-header"><span class="stat-icon">🎯</span><span class="stat-title">Shooting</span></div>
+            <div class="stat-details">
+              <div class="main-stat"><span id="opponent-goals">0</span><span class="score-separator">/</span><span id="opponent-penalties">0</span></div>
+              <div class="sub-stats">
+                <div class="sub-stat"><span class="label">Conversion Rate</span><span class="value" id="opponent-conversion-rate">0%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="stat-group goalkeeping-group">
+            <div class="stat-header"><span class="stat-icon">🧤</span><span class="stat-title">Goalkeeping</span></div>
+            <div class="stat-details">
+              <div class="main-stat"><span id="opponent-saves">0</span><span class="score-separator">/</span><span id="opponent-penalties-faced">0</span></div>
+              <div class="sub-stats">
+                <div class="sub-stat"><span class="label">Save %</span><span class="value" id="opponent-save-percentage">0%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="match-highlights">
+        <div class="highlight-item">
+          <div class="highlight-label">Player of the Match</div>
+          <div class="highlight-value" id="player-of-match">—</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-label">Best Shooting</div>
+          <div class="highlight-value" id="best-shooting">—</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-label">Best Goalkeeping</div>
+          <div class="highlight-value" id="best-goalkeeping">—</div>
+        </div>
+      </section>
+
+      <div id="result-actions">
+        <button id="play-again-button" class="primary-btn"><span class="btn-icon">🔁</span>Play Again</button>
+        <button id="exit-button" class="exit-btn"><span class="btn-icon">🏠</span>Exit</button>
+      </div>
+    </div>
+
+    <!-- Personal Result Popup -->
+    <div id="personal-result-popup" class="celebration-overlay hidden">
+      <div class="celebration-container personal-result">
+        <div id="personal-result-icon" class="celebration-icon">🏆</div>
+        <h2 id="personal-result-heading">Title</h2>
+        <p id="personal-result-message">Message</p>
+
+        <div class="outcome-summary">
+          <div class="outcome-text" id="winner-announcement">Announcement</div>
+          <div class="score-comparison">
+            <div class="score-display">
+              <div class="score-label" id="your-name-display">You</div>
+              <div class="score-value" id="your-final-score">0</div>
+            </div>
+            <div class="vs-divider">VS</div>
+            <div class="score-display">
+              <div class="score-label" id="opponent-name-display">Opponent</div>
+              <div class="score-value" id="opponent-final-score">0</div>
+            </div>
+          </div>
+          <div id="quick-stats">
+            <div class="quick-stat">
+              <span id="quick-goals">0</span>
+              <label>Goals</label>
+            </div>
+            <div class="quick-stat">
+              <span id="quick-penalties">0</span>
+              <label>Penalties</label>
+            </div>
+            <div class="quick-stat saves-stat">
+              <span id="quick-saves">0</span>
+              <label>Saves</label>
+            </div>
+          </div>
+        </div>
+
+        <button id="personal-result-ok" class="celebration-btn primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
