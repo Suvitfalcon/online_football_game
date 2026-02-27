@@ -24,6 +24,19 @@ body {
   overflow-y: auto;
   border: 3px solid #2d8a2f;
 }
+/* 3D Football Background */
+#bg-football {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at center, #021a08, #000);
+}
+
+/* Keep UI above animation */
+#game-container {
+  position: relative;
+  z-index: 2;
+}
 
 .game-subtitle {
   font-size: 0.9rem;
@@ -1711,4 +1724,125 @@ button:focus {
     animation: none !important;
     transition: none !important;
   }
+}
+/* ===== MODERN FOOTBALL UI (SAFE UPGRADE) ===== */
+
+body {
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+
+  /* Premium stadium background */
+  background: radial-gradient(circle at top, #1b5e20, #0d3d14, #021a08);
+  margin: 0;
+  padding: 10px;
+}
+
+/* Stadium glow */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: lights 25s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes lights {
+  from { transform: translateY(0); }
+  to { transform: translateY(80px); }
+}
+
+#game-container {
+  text-align: center;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  padding: 2rem;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 650px;
+  max-height: 92vh;
+  overflow-y: auto;
+
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  border: 2px solid rgba(255,255,255,0.2);
+}
+
+/* ===== BUTTONS ===== */
+button {
+  padding: 10px 20px;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: none;
+
+  background: linear-gradient(135deg, #00e676, #00bcd4);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+
+  transition: 0.25s;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+
+button:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+button:disabled {
+  background: #7cb342;
+  cursor: not-allowed;
+}
+
+/* ===== PLAYER BAR ===== */
+.player-info-bar {
+  background: linear-gradient(135deg, #00c853, #009688);
+  margin: -2rem -2rem 20px -2rem;
+  padding: 12px;
+  border-radius: 20px 20px 0 0;
+}
+
+/* ===== GOAL ZONES ===== */
+.goal-zone {
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.4);
+  border-radius: 10px;
+  transition: 0.3s ease;
+}
+
+.goal-zone:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px #00e676;
+}
+
+/* RESULT COLORS */
+.goal-zone.goal-scored {
+  background: linear-gradient(135deg, #00e676, #69f0ae);
+}
+
+.goal-zone.goal-saved {
+  background: linear-gradient(135deg, #ff5252, #ff1744);
+}
+
+.goal-zone.both-selected {
+  background: linear-gradient(135deg, #7c4dff, #651fff);
+}
+
+/* ===== HEADINGS ===== */
+h2, h3 {
+  background: linear-gradient(90deg, #00e676, #00e5ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #00e676;
+  border-radius: 10px;
 }
